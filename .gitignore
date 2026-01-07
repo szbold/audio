@@ -1,1 +1,7 @@
+# dirs
+.cache
 build
+vendored
+
+# files
+compile_commands.json
