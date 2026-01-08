@@ -8,7 +8,9 @@
 #include <assert.h>
 #include <stdfloat>
 #include <SDL3/SDL_video.h>
+#include <stdfloat>
 #include "signals.h"
+#include "endianness.h"
 
 Wav::Wav() {}
 
@@ -86,9 +88,22 @@ void Wav::read_headers(std::ifstream& file_stream) {
 }
 
 void Wav::read_data(std::ifstream& file_stream) {
-	m_data.resize(m_data_chunk_size);
+	uint8_t bytes_per_sample = m_bits_per_sample / 8;
+	m_data.resize(m_data_chunk_size / bytes_per_sample);
 
-	file_stream.read(m_data.data(), m_data_chunk_size);
+	for (size_t i = 0; i < m_data.size(); i++) {
+		// will only work for 16 bits per sample
+		int16_t sample_raw = 0;
+
+		file_stream.read((char*)&sample_raw, TWO_BYTES);
+
+		float sample = sample_raw / 32768.0;
+		m_data[i] = sample;
+	}
+}
+
+const std::vector<float>& Wav::get_signal() {
+	return m_data;
 }
 
 
@@ -97,9 +112,3 @@ void Wav::read(std::ifstream& file_stream) {
 	read_data(file_stream);
 }
 
-void Wav::print_head() {
-	for (size_t i = 0; i < 10; i+=2) {
-		uint16_t curr = (m_data.at(i) << 8) + m_data.at(i+1);
-		std::cout << curr << std::endl;
-	}
-}

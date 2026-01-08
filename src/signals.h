@@ -52,15 +52,13 @@ class Wav {
 
 	size_t m_data_chunk_index = 0;
 
-	std::vector<byte> m_data;
+	std::vector<float> m_data;
 
 	void read_headers(std::ifstream& file_stream);
-
 	void read_data(std::ifstream& file_stream);
 public:
 	Wav();
-
 	void read(std::ifstream& file_stream);
-
 	void print_head();
+	const std::vector<float>& get_signal();
 };
